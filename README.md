@@ -25,15 +25,16 @@ Pré-requisitos: Java 21 e PostgreSQL.
 CREATE DATABASE loja_bi;
 ```
 
-2. Ajuste usuário e senha em `src/main/resources/application.properties` e suba a aplicação:
+2. Informe a senha do seu PostgreSQL e suba a aplicação:
 
 ```powershell
 git clone https://github.com/vsalescode/api-vendas-bi.git
 cd api-vendas-bi
+$env:DB_PASSWORD = "sua-senha"
 .\mvnw.cmd spring-boot:run
 ```
 
-Na subida, o Hibernate cria as tabelas, o `schema.sql` cria a view `vw_vendas_mensal` e a carga inicial preenche o banco. A aplicação sobe na porta `8080`.
+Também dá para mudar `DB_URL` e `DB_USERNAME` (padrões: `jdbc:postgresql://localhost:5432/loja_bi` e `postgres`). Na subida, o Hibernate cria as tabelas, o `schema.sql` cria a view `vw_vendas_mensal` e a carga inicial preenche o banco. A aplicação sobe na porta `8080`.
 
 ## Uso
 
@@ -83,5 +84,4 @@ O teste de integração sobe um PostgreSQL temporário com Testcontainers (preci
 
 - Mais testes (vendas e validações) e CI
 - Tabelas e view criadas por migrations (Flyway), em vez de `ddl-auto=update` e `schema.sql`
-- Credenciais do banco por variáveis de ambiente
 - Cadastro de clientes e produtos pela API (hoje eles vêm só da carga inicial)
