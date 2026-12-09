@@ -25,7 +25,7 @@ Pré-requisitos: Java 21 e PostgreSQL.
 CREATE DATABASE loja_bi;
 ```
 
-2. Ajuste usuário e senha em `src/main/resources/application.properties` e suba a aplicação uma vez, para o Hibernate criar as tabelas e a carga inicial rodar:
+2. Ajuste usuário e senha em `src/main/resources/application.properties` e suba a aplicação:
 
 ```powershell
 git clone https://github.com/vsalescode/api-vendas-bi.git
@@ -33,22 +33,7 @@ cd api-vendas-bi
 .\mvnw.cmd spring-boot:run
 ```
 
-3. Crie a view do consolidado mensal (o Hibernate não gerencia views):
-
-```sql
-CREATE OR REPLACE VIEW vw_vendas_mensal AS
-SELECT
-    MIN(v.id)                       AS id_venda,
-    EXTRACT(YEAR  FROM v.data)::int AS ano,
-    EXTRACT(MONTH FROM v.data)::int AS mes,
-    COUNT(v.id)                     AS total_vendas,
-    SUM(v.quantidade)               AS total_quantidade,
-    SUM(v.valor_total)              AS total_faturamento
-FROM vendas v
-GROUP BY EXTRACT(YEAR FROM v.data), EXTRACT(MONTH FROM v.data);
-```
-
-A aplicação sobe na porta `8080`.
+Na subida, o Hibernate cria as tabelas, o `schema.sql` cria a view `vw_vendas_mensal` e a carga inicial preenche o banco. A aplicação sobe na porta `8080`.
 
 ## Uso
 
@@ -82,7 +67,11 @@ Invoke-RestMethod -Method Post http://localhost:8080/vendas -ContentType 'applic
 
 ## Testes
 
-O projeto tem apenas o teste de carregamento do contexto do Spring, que precisa de um PostgreSQL local.
+```powershell
+.\mvnw.cmd verify
+```
+
+O teste de integração sobe um PostgreSQL temporário com Testcontainers (precisa do Docker ativo), roda a carga inicial e confere que o consolidado mensal tem uma linha por mês, com os mesmos totais da tabela de vendas.
 
 ## Decisões de projeto
 
@@ -92,7 +81,7 @@ O projeto tem apenas o teste de carregamento do contexto do Spring, que precisa 
 
 ## Limitações e próximos passos
 
-- Testes de integração com Testcontainers e CI
-- View e tabelas criadas por migrations (Flyway), em vez de SQL manual e `ddl-auto=update`
+- Mais testes (vendas e validações) e CI
+- Tabelas e view criadas por migrations (Flyway), em vez de `ddl-auto=update` e `schema.sql`
 - Credenciais do banco por variáveis de ambiente
 - Cadastro de clientes e produtos pela API (hoje eles vêm só da carga inicial)
